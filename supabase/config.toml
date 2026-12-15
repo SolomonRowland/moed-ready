@@ -1,0 +1,4 @@
+project_id = "tent-and-table"
+
+[functions.ed-notify]
+verify_jwt = false
