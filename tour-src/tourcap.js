@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const OUT = __dirname + '/tour/'; const BASE = 'http://127.0.0.1:8765/events/';
+const OUT = __dirname + '/tour/'; const BASE = 'http://127.0.0.1:8765/';
 (async () => {
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); p.setDefaultTimeout(5000); await p.route(/fonts\./, r => r.abort());
 const errs=[]; p.on('pageerror', e => errs.push(e.message));
@@ -16,7 +16,7 @@ await step('wiz', async()=>{ await p.click('[data-a="new-event"]'); await p.fill
   await p.evaluate(()=>{const s=document.querySelector('#layer .sheet'); if(s) s.scrollTop=0;}); await shot('s04-wiz-needs'); await p.click('#layer [data-a="close"]').catch(()=>{}); });
 await step('overview', async()=>{ await fresh(); await p.click('[data-a="nav"][data-v="events"]'); await p.click('text=Annual Tent Revival'); await shot('s05-overview'); });
 await step('plan', async()=>{ await p.click('.areabar [data-v="plan"]'); await p.click('[data-k="taskby"][data-v="area"]'); await shot('s06-tasks-area'); await p.click('[data-a="doc"][data-id="tasks"]'); await p.selectOption('#dk_area','Food'); await shot('s07-tasks-print'); await p.click('#layer [data-a="close"]'); await p.click('[data-k="taskby"][data-v="phase"]'); });
-await step('contacts', async()=>{ await p.click('.areabar [data-v="people"]'); await p.click('[data-k="area_people"][data-v="team"]'); await shot('s08-ev-team'); await p.click('[data-a="pick-people"] >> nth=0'); await p.click('.picklist input:not(:disabled) >> nth=0'); await shot('s09-picker'); await p.click('#layer [data-a="close"]'); });
+await step('contacts', async()=>{ await p.click('.areabar [data-v="people"]'); await p.click('[data-k="area_people"][data-v="team"]'); await shot('s08-ev-team'); await p.click('header [data-a="ev-plus"]'); await p.waitForTimeout(400); if (await p.$('.sheet [data-a="ev-plus-go"]')) { await p.click('.sheet [data-a="ev-plus-go"] >> nth=0'); await p.waitForTimeout(400); } await p.click('.sheet input[type="checkbox"]:not(:disabled) >> nth=0').catch(()=>{}); await shot('s09-picker'); await p.click('#layer [data-a="close"]'); });
 await step('vols', async()=>{ await p.click('[data-k="area_people"][data-v="volunteers"]'); await shot('s10-volunteers'); await p.click('[data-k="area_people"][data-v="guests"]'); await shot('s11-guests'); });
 await step('share', async()=>{ await p.click('[data-a="ev-tab"][data-id="sharepage"]'); await shot('s12-share'); await p.click('.sharebar [data-a="show-qr"] >> nth=1'); await shot('s13-qr'); await p.click('.sheet [data-a="open-pub"]'); await p.waitForTimeout(500); await shot('s14-public'); });
 await step('money', async()=>{ await fresh(); await p.click('[data-a="nav"][data-v="events"]'); await p.click('text=Annual Tent Revival'); await p.click('.areabar [data-v="money"]'); await shot('s15-money'); });

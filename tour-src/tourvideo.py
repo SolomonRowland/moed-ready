@@ -1,4 +1,4 @@
-# Renders the Tent & Table quick tour: 1920x1080, 30 fps, piped to ffmpeg.
+# Renders the Moed Ready quick tour: 1920x1080, 30 fps, piped to ffmpeg.
 # Scene lengths come from durations.json (written by tournarrate.py) so each slide lasts as long as its line.
 import subprocess, sys, os, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -15,8 +15,8 @@ F_EYE = ImageFont.truetype(IB, 26); F_H = ImageFont.truetype(CB, 78); F_B = Imag
 RED = (200, 22, 32); INK = (20, 22, 26); MUTED = (92, 98, 108); BG = (245, 243, 240)
 
 SCENES = [
-  ('title', 6.5, None, '', 'Tent & Table', 'Ministry events, planned in one place.'),
-  ('text', 7.5, None, 'WHY IT EXISTS', 'Events take more than a calendar.', 'Volunteers, meals, tasks and money usually live in group texts, spreadsheets and sticky notes. Tent & Table brings them together.'),
+  ('title', 6.5, None, '', 'Moed Ready', 'Ministry events, planned and ready.'),
+  ('text', 7.5, None, 'WHY IT EXISTS', 'Events take more than a calendar.', 'Volunteers, meals, tasks and money usually live in group texts, spreadsheets and sticky notes. Moed Ready brings them together.'),
   ('shot', 7, 's01-home', 'HOME', 'Your ministry at a glance.', 'See what’s next, what needs attention and this week’s tasks the moment you open it.'),
   ('shot', 7, 's04-wiz-needs', 'CREATE', 'Start with a short walkthrough.', 'The basics, then yes or no for each part. The event only shows what you need.'),
   ('shot', 7, 's05-overview', 'ORGANIZE', 'Every event gets its own workspace.', 'The theme, purpose and key verse sit right on top.'),
@@ -32,7 +32,7 @@ SCENES = [
   ('shot', 6.5, 's17-today', 'EVENT DAY', 'Today, one tap away.', 'The schedule, check-in and phone list, right on the Overview.'),
   ('shot', 6.5, 's21-selfci', 'EVENT DAY', 'Self check-in.', 'Scan the QR code at the door and enter the phone number you signed up with.'),
   ('shot', 6.5, 's22-recap', 'AFTER', 'The Event Recap.', 'Attendance, decisions, money and answered prayer on one page for the board.'),
-  ('title', 7, None, '', 'Plan it once. Share it everywhere.', 'On a phone or a laptop, even without signal. Find this tour in Settings.'),
+  ('title', 7, None, '', 'Plan it once. Share it everywhere.', 'On a phone or a laptop, even without signal. Find this tour in the Help Center.'),
 ]
 
 def wrap(d, text, f, width):
@@ -74,7 +74,7 @@ def text_layer(sc):
     kind, dur, shot, eye, head, body = sc
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     if kind == 'title':
-        icon = Image.open('/home/user/tend/events/icon-512.png').convert('RGBA').resize((150, 150), Image.LANCZOS)
+        icon = Image.open(os.path.join(D, '..', 'icon-512.png')).convert('RGBA').resize((150, 150), Image.LANCZOS)
         mk = Image.new('L', (150, 150), 0); ImageDraw.Draw(mk).rounded_rectangle((0, 0, 149, 149), 34, fill=255)
         lay.paste(icon, ((W - 150) // 2, 250), mk)
         lines = wrap(d, head, F_TITLE, 1500)

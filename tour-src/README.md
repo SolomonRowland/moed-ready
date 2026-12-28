@@ -1,6 +1,6 @@
 # Quick tour video
 
-Builds `events/tour.mp4`, the under-two-minute narrated tour shown in Settings > Help. There is no music: a young, clear male voice reads one line per scene over a very faint room tone.
+Builds `tour.mp4`, the under-two-minute narrated tour shown in Settings > Help. There is no music: a young, clear male voice reads one line per scene over a very faint room tone.
 
 1. Serve the repo root: `python3 -m http.server 8765` (from the repo root).
 2. Capture the screens from the demo: `mkdir -p tour && node tourcap.js` (needs Playwright).
