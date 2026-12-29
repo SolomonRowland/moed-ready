@@ -14,7 +14,7 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       PROJECT_REF: pxjqgsqzcychidgghvnt
-      APP_URL: ${{ vars.APP_URL || 'https://solomonrowland.github.io/moed-ready/' }}
+      APP_URL: ${{ vars.APP_URL || 'https://solomonrowland.github.io/table-and-task/' }}
     steps:
       - uses: actions/checkout@v4
       - name: Check the token is set
