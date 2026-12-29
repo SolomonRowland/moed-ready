@@ -1,4 +1,4 @@
--- Moed Ready: run the automatic notices (phone notifications, emails, texts) every 15 minutes.
+-- Table & Task: run the automatic notices (phone notifications, emails, texts) every 15 minutes.
 -- Run this once in Supabase's SQL Editor, after schema.sql (version 22 or later) and after the
 -- ed-notify function is deployed. Nothing to fill in: the password it sends is kept in the ed_cron table.
 create extension if not exists pg_cron;
