@@ -1,0 +1,20 @@
+const { chromium } = require('playwright');
+(async () => { for (const W of [390, 1440]) { const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: W, height: 844 }, serviceWorkers: 'block' });
+  const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const hs = () => p.evaluate(() => { const sh = document.querySelector('#layer .sheet'); return document.documentElement.scrollWidth > innerWidth + 1 || (sh && sh.scrollWidth > sh.clientWidth + 1); });
+  await p.goto('http://127.0.0.1:8765/?demo'); await p.waitForTimeout(1200); await p.click('.bottomnav [data-v="directory"]'); await p.waitForTimeout(300);
+  console.log(W, 'filter', await p.evaluate(() => [...document.querySelectorAll('[data-change="dir-type"] option')].map(o => o.textContent).join(' | ')));
+  console.log('pills', await p.evaluate(() => [...new Set([...document.querySelectorAll('main .row .pill')].map(x => x.textContent))].join(',')));
+  await p.screenshot({ path: `ty1-${W}.png` });
+  await p.selectOption('[data-change="dir-type"]', 'worship'); await p.waitForTimeout(250); console.log('worship rows', await p.evaluate(() => document.querySelectorAll('main .list .row').length));
+  await p.click('.top .newev'); await p.waitForTimeout(350); console.log('plus on worship filter ->', await p.evaluate(() => document.querySelector('#layer h3').textContent), await p.evaluate(() => (document.querySelector('#layer .tl-v') || {}).textContent));
+  await p.fill('#layer [name="name"]', 'Zoe Carter'); await p.fill('#layer [name="title"]', 'Worship Director'); await p.fill('#layer [name="info.roles"]', 'Keys, vocals'); await p.screenshot({ path: `ty2-${W}.png` });
+  console.log('hscroll', await hs()); await p.click('#layer [data-a="sheet-save"]'); await p.waitForTimeout(500);
+  console.log('saved', await p.evaluate(() => { const r = T('ed_people').find(x => x.name === 'Zoe Carter'); return r && [r.groups.join(), r.title, r.info && r.info.roles]; }));
+  await p.screenshot({ path: `ty3-${W}.png` }); await p.evaluate(() => { S.sheet = null; renderLayer(); });
+  await p.selectOption('[data-change="dir-type"]', ''); await p.click('.top .newev'); await p.waitForTimeout(350); await p.screenshot({ path: `ty4-${W}.png` }); console.log('menu', await p.evaluate(() => [...document.querySelectorAll('#layer .row .t')].map(x => x.textContent).join(',')), 'hs', await hs());
+  await p.click('#layer [data-id="board"]'); await p.waitForTimeout(300); await p.click('#layer [data-a="type-open"]'); await p.waitForTimeout(250); await p.screenshot({ path: `ty5-${W}.png` }); console.log('picker', await p.evaluate(() => [...document.querySelectorAll('#layer .typeline .cbx')].map(x => x.textContent + (x.querySelector('input').checked ? '*' : '')).join(',')), 'hs', await hs());
+  await p.evaluate(() => { S.sheet = null; renderLayer(); });
+  // worship assignment default role
+  console.log('assign role', await p.evaluate(() => { openEvent(T('ed_events')[0].id); const z = T('ed_people').find(x => x.name === 'Zoe Carter'); const f = window.assignBase || null; S.ev = T('ed_events')[0]; try { return (typeof assignRow === 'function' ? assignRow : null) ? 'fn' : 'n/a'; } catch (e) { return e.message; } }));
+  console.log('errors', errs); await b.close(); } })();

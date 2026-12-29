@@ -17,13 +17,18 @@ jobs:
       APP_URL: ${{ vars.APP_URL || 'https://app.tableandtask.com/' }}
     steps:
       - uses: actions/checkout@v4
+      # Until notifications are set up there is no token. That is not a failure: the job says so and stops quietly.
       - name: Check the token is set
+        id: tok
         run: |
-          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::error::Add the SUPABASE_ACCESS_TOKEN secret first (Settings > Secrets and variables > Actions)."; exit 1; fi
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::notice::Notifications are not set up yet (no SUPABASE_ACCESS_TOKEN secret), so nothing was deployed."; echo "have=no" >> "$GITHUB_OUTPUT"; else echo "have=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: supabase/setup-cli@v1
+        if: steps.tok.outputs.have == 'yes'
         with:
           version: latest
       - name: Deploy ed-notify
+        if: steps.tok.outputs.have == 'yes'
         run: supabase functions deploy ed-notify --project-ref "$PROJECT_REF" --no-verify-jwt
       - name: Set the app's address
+        if: steps.tok.outputs.have == 'yes'
         run: supabase secrets set APP_URL="$APP_URL" --project-ref "$PROJECT_REF"

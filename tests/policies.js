@@ -1,0 +1,32 @@
+const { chromium } = require('playwright');
+(async () => {
+  const W = +(process.env.W || 390);
+  const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: W, height: 844 }, serviceWorkers: 'block' });
+  const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const hs = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll('#layer .sheet')].some(s => s.scrollWidth > s.clientWidth + 1));
+  await p.goto('http://127.0.0.1:8765/?demo'); await p.waitForTimeout(1200);
+  await p.evaluate(() => { goMinistry('board'); render(); }); await p.waitForTimeout(300);
+  console.log('board row', await p.evaluate(() => document.querySelector('.bylawrow').innerText.replace(/\n/g, ' | ')), 'hs', await hs()); await p.screenshot({ path: `po1-${W}.png` });
+  await p.click('.bylawrow [data-a="pol-go"]'); await p.waitForTimeout(300);
+  console.log('page', await p.evaluate(() => [...document.querySelectorAll('main .sec h2')].map(x => x.textContent.trim()).join(' | ')), 'hs', await hs());
+  await p.click('[data-a="pol-rules"]'); await p.waitForTimeout(300); await p.fill('#layer [name="quorum"]', '1'); await p.click('#layer [data-a="sheet-save"]'); await p.waitForTimeout(300);
+  console.log('low quorum', await p.evaluate(() => (document.querySelector('#layer .err') || {}).textContent));
+  await p.fill('#layer [name="quorum"]', '5'); await p.fill('#layer [name="notice_days"]', '10'); await p.click('#layer [data-a="sheet-save"]'); await p.waitForTimeout(500);
+  console.log('rules', await p.evaluate(() => JSON.stringify(org().policy.rules)));
+  await p.click('[data-a="pol-add"]'); await p.waitForTimeout(300); await p.screenshot({ path: `po2-${W}.png` });
+  await p.click('#layer [data-a="pol-new"][data-id="bylaws"]'); await p.waitForTimeout(400); await p.screenshot({ path: `po3-${W}.png` }); console.log('editor hs', await hs());
+  await p.click('#layer [data-a="sheet-save"]'); await p.waitForTimeout(500);
+  console.log('docs', await p.evaluate(() => org().policy.docs.map(d => d.title + ':' + d.body.length).join(',')));
+  await p.click('main [data-a="pol-open"]'); await p.waitForTimeout(300); await p.screenshot({ path: `po4-${W}.png` }); console.log('view', await p.evaluate(() => document.querySelector('#layer h3').textContent), 'hs', await hs());
+  await p.click('#layer [data-a="pol-edit"]'); await p.waitForTimeout(300); console.log('edit', await p.evaluate(() => document.querySelector('#layer h3').textContent)); await p.evaluate(() => closeSheet());
+  await p.screenshot({ path: `po5-${W}.png`, fullPage: true });
+  // connections
+  await p.evaluate(() => { goMinistry('board'); render(); }); await p.waitForTimeout(300);
+  await p.click('.top [data-a="mtg-new"]'); await p.waitForTimeout(400);
+  console.log('new mtg quorum', await p.inputValue('#layer [name="quorum"]'), 'notice ph', await p.getAttribute('#layer [name="notice"]', 'placeholder'));
+  const d = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10); await p.fill('#layer [name="on_date"]', d); await p.click('#layer [data-a="sheet-save"]'); await p.waitForTimeout(1300);
+  console.log('toast', await p.evaluate(() => (document.querySelector('.toast') || {}).textContent));
+  await p.evaluate(() => { S.acct.role = 'member'; S.tab = 'settings'; S.setSec = 'policy'; render(); }); await p.waitForTimeout(300);
+  console.log('team view buttons', await p.evaluate(() => document.querySelectorAll('main [data-a="pol-add"], main [data-a="pol-rules"]').length));
+  console.log('errors', errs); await b.close();
+})();

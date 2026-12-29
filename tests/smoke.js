@@ -1,0 +1,40 @@
+const { chromium } = require('playwright');
+(async () => {
+  const W = +(process.env.W || 390);
+  const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: W, height: 844 }, serviceWorkers: 'block' });
+  const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const ovl = () => p.evaluate(() => { const out = []; if (document.documentElement.scrollWidth > innerWidth + 1) out.push('hscroll'); document.querySelectorAll('.agrow,.mstat').forEach(r => { const k = [...r.querySelectorAll('.t,.pill,.chev,.agchk,.btn,.main > b')].map(e => [e, e.getBoundingClientRect()]); for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) { const a = k[i][1], d = k[j][1]; if (k[i][0].contains(k[j][0]) || k[j][0].contains(k[i][0])) continue; if (a.width && d.width && a.left < d.right - 1 && d.left < a.right - 1 && a.top < d.bottom - 1 && d.top < a.bottom - 1) out.push(k[i][0].className + ' x ' + k[j][0].className); } }); return out; });
+  await p.goto('http://127.0.0.1:8765/?demo'); await p.waitForTimeout(1200);
+  await p.click('.bottomnav [data-v="ministry"]'); await p.waitForTimeout(400);
+  // open the upcoming meeting
+  await p.click('[data-a="mtg-open"]'); await p.waitForTimeout(500);
+  console.log('prev card', await p.evaluate(() => !!document.querySelector('.prevm')), 'ovl', await ovl());
+  await p.screenshot({ path: `m1-${W}.png`, fullPage: true });
+  await p.click('[data-a="mtg-start"]'); await p.waitForTimeout(400); await p.screenshot({ path: `m2-${W}.png` });
+  await p.evaluate(() => { const c = document.getElementById('strec'); if (c) c.checked = false; }); 
+  await p.evaluate(() => { seats().slice(0, 5).forEach(s => document.querySelector('#layer [data-a="st-att"][data-id="' + s.id + '"][data-v="present"]').click()); });
+  await p.click('[data-a="st-go"]'); await p.waitForTimeout(600);
+  const chk = await p.$$('.agchk'); await chk[0].click(); await p.waitForTimeout(300); await (await p.$$('.agchk'))[1].click(); await p.waitForTimeout(300);
+  console.log('done', await p.evaluate(() => mtgItems(mtg().id).map(i => !!i.done_at).join(',')), 'ovl', await ovl());
+  await (await p.$$('.agchk'))[1].click(); await p.waitForTimeout(300);
+  console.log('undone', await p.evaluate(() => mtgItems(mtg().id).map(i => i.done_at === null || !!i.done_at ? (i.done_at ? 1 : 0) : 'u').join(',')));
+  await p.screenshot({ path: `m3-${W}.png`, fullPage: true });
+  // vote minutes
+  await p.click('.prevm [data-a="mi-open"]'); await p.waitForTimeout(400);
+  await p.evaluate(() => { const f = document.querySelector('#layer [name="motion"]'); f.value = 'Approve the November minutes as written'; });
+  await p.evaluate(() => { const s = document.querySelector('#layer [name="moved_by"]'); if (s.tagName === 'SELECT') s.selectedIndex = 1; else s.value = 'Pam Hughes'; });
+  await p.click('#layer [data-a="vote-all"]'); await p.waitForTimeout(200);
+  await p.click('#layer [data-a="sheet-save"]'); await p.waitForTimeout(900);
+  console.log('lock ask', await p.evaluate(() => (document.querySelector('#layer h3') || {}).textContent || document.querySelector('#layer .err')?.textContent));
+  await p.click('#layer [data-a="sheet-save"]'); await p.waitForTimeout(900);
+  console.log('share ask', await p.evaluate(() => (document.querySelector('#layer h3') || {}).textContent), 'prev status', await p.evaluate(() => T('ed_meetings').map(m => m.status).join(',')));
+  await p.screenshot({ path: `m4-${W}.png` });
+  await p.click('#layer [data-a="close"]'); await p.waitForTimeout(300);
+  await p.click('[data-a="mtg-adjourn"]'); await p.waitForTimeout(300); await p.click('#layer [data-a="sheet-save"]'); await p.waitForTimeout(900);
+  console.log('wrap', await p.evaluate(() => (document.querySelector('#layer h3') || {}).textContent));
+  await p.click('#layer [data-a="wrap-rate"][data-v="good"]'); await p.fill('#layer [name="summary"]', 'Approved the minutes and set the spring budget.'); await p.screenshot({ path: `m5-${W}.png` });
+  await p.click('#layer [data-a="sheet-save"]'); await p.waitForTimeout(700);
+  console.log('saved', await p.evaluate(() => [mtg().rating, mtg().summary, minutesHtml(mtg()).includes('Summary')]), 'ovl', await ovl());
+  await p.screenshot({ path: `m6-${W}.png` });
+  console.log('errors', errs); await b.close();
+})();
