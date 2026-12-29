@@ -32,7 +32,7 @@ async function vapid() {
     let k = (await rows(db.from('ed_push_keys').select('public_key, private_key').eq('id', 1)))[0];
     if (!k) { const g = webpush.generateVAPIDKeys(); await db.from('ed_push_keys').upsert({ id: 1, public_key: g.publicKey, private_key: g.privateKey }, { onConflict: 'id', ignoreDuplicates: true }); k = (await rows(db.from('ed_push_keys').select('public_key, private_key').eq('id', 1)))[0]; }
     if (!k) return '';
-    const subject = /^https:\/\//.test(env.APP_URL || '') ? env.APP_URL : 'https://solomonrowland.github.io/table-and-task/';
+    const subject = /^https:\/\//.test(env.APP_URL || '') ? env.APP_URL : 'https://app.tableandtask.com/';
     webpush.setVapidDetails(subject, k.public_key, k.private_key);
     vapidPub = k.public_key;
     env.__push = sendPush as any;
